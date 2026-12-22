@@ -32,6 +32,9 @@ jobs:
           java-version: "25"
           cache: gradle
 
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
       - name: Build and run checks
         run: ./gradlew --no-daemon clean check build
 
