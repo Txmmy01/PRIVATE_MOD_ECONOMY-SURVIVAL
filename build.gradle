@@ -30,11 +30,14 @@ dependencies {
     include(implementation("org.snakeyaml:snakeyaml-engine:${project.snakeyaml_engine_version}"))
 }
 
+def modVersion = project.version.toString()
+def targetMinecraftVersion = project.minecraft_version.toString()
+
 processResources {
-    inputs.property "version", project.version
-    inputs.property "minecraft_version", project.minecraft_version
+    inputs.property "version", modVersion
+    inputs.property "minecraft_version", targetMinecraftVersion
     filesMatching("fabric.mod.json") {
-        expand(version: project.version, minecraft_version: project.minecraft_version)
+        expand(version: modVersion, minecraft_version: targetMinecraftVersion)
     }
 }
 
