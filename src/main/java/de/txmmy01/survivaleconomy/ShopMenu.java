@@ -132,6 +132,11 @@ public final class ShopMenu extends ChestMenu {
         serverPlayer.containerMenu.broadcastChanges();
     }
 
+    @Override
+    public ItemStack quickMoveStack(Player player, int slotIndex) {
+        return ItemStack.EMPTY;
+    }
+
     private record CategoryEntry(String id, Map<?, ?> data) {}
     private record ItemEntry(Item item, long price) {}
 }
