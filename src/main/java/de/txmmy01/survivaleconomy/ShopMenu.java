@@ -71,7 +71,7 @@ public final class ShopMenu extends ChestMenu {
             serverPlayer.sendSystemMessage(Component.literal("Dein Inventar ist voll."));
             return;
         }
-        serverPlayer.sendSystemMessage(Component.literal("Gekauft: " + entry.item().getDescription().getString() + " für " + entry.price() + " " + EconomyConfig.currencyName()));
+        serverPlayer.sendSystemMessage(Component.literal("Gekauft: " + entry.item().getName(purchased).getString() + " für " + entry.price() + " " + EconomyConfig.currencyName()));
         serverPlayer.containerMenu.broadcastChanges();
     }
 
