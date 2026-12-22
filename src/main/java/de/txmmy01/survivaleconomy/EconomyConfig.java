@@ -41,7 +41,7 @@ public final class EconomyConfig {
                 Files.copy(input, path);
             }
         }
-        Object value = new Load(LoadSettings.builder().build()).loadFromInputStream(Files.newInputStream(path));
+        Object value;\n        try (InputStream input = Files.newInputStream(path)) {\n            value = new Load(LoadSettings.builder().build()).loadFromInputStream(input);\n        }
         if (!(value instanceof Map<?, ?> map)) throw new IllegalArgumentException(file + " muss eine YAML-Map enthalten");
         return (Map<String, Object>) map;
     }
