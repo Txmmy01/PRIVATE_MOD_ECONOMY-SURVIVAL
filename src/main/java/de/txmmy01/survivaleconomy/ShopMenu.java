@@ -1,6 +1,7 @@
 package de.txmmy01.survivaleconomy;
 
-import net.minecraft.core.component.DataComponents;\nimport net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
