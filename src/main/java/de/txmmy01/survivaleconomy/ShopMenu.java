@@ -45,6 +45,7 @@ public final class ShopMenu extends ChestMenu {
                 if (slot < 0 || slot >= 27 || entries.containsKey(slot)) slot = nextSlot;
                 if (slot >= 27) break;
                 ItemStack display = new ItemStack(registered);
+                display.set(DataComponents.CUSTOM_NAME, Component.literal(registered.getName(display).getString() + " - " + price + " " + EconomyConfig.currencyName()));
                 container.setItem(slot, display);
                 entries.put(slot, new Entry(registered, price));
                 nextSlot = Math.max(nextSlot + 1, slot + 1);
@@ -58,7 +59,11 @@ public final class ShopMenu extends ChestMenu {
 
     @Override
     public void clicked(int slotIndex, int buttonNum, ContainerInput input, Player player) {
-        if (slotIndex < 0 || slotIndex >= 27 || !(player instanceof ServerPlayer serverPlayer)) return;
+        if (slotIndex < 0 || slotIndex >= 27) {
+            super.clicked(slotIndex, buttonNum, input, player);
+            return;
+        }
+        if (input != ContainerInput.PICKUP || (buttonNum != 0 && buttonNum != 1) || !(player instanceof ServerPlayer serverPlayer)) return;
         Entry entry = entries.get(slotIndex);
         if (entry == null) return;
         if (!EconomyManager.withdraw(serverPlayer.getUUID(), entry.price())) {
@@ -66,7 +71,7 @@ public final class ShopMenu extends ChestMenu {
             return;
         }
         ItemStack purchased = new ItemStack(entry.item());
-        if (!serverPlayer.getInventory().add(purchased)) {
+        if (serverPlayer.getInventory().getFreeSlot() < 0 || !serverPlayer.getInventory().add(purchased)) {
             EconomyManager.deposit(serverPlayer.getUUID(), entry.price());
             serverPlayer.sendSystemMessage(Component.literal("Dein Inventar ist voll."));
             return;
