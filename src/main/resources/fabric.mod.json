@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "survivaleconomy",
-  "version": "${version}",
+  "version": "DEV",
   "name": "Survival Economy",
   "description": "A configurable economy and inventory shop for Fabric survival worlds.",
   "authors": ["Txmmy01"],
@@ -15,7 +15,7 @@
   },
   "depends": {
     "fabricloader": ">=0.20.1",
-    "minecraft": "~${minecraft_version}",
+    "minecraft": "26.4.1",
     "java": ">=25",
     "fabric-api": "*"
   }
