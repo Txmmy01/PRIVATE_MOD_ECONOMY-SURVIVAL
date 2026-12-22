@@ -74,15 +74,16 @@ public final class EconomyCommands {
     }
 
     private static int sell(ServerPlayer player) {
-        Map<String, Object> items = EconomyConfig.section(EconomyConfig.sell(), "sell");
-        items = EconomyConfig.section(items, "items");
-        if (Boolean.FALSE.equals(EconomyConfig.section(EconomyConfig.sell(), "sell").get("enabled"))) {
+        Map<String, Object> sellSection = EconomyConfig.section(EconomyConfig.sell(), "sell");
+        if (Boolean.FALSE.equals(sellSection.get("enabled"))) {
             player.sendSystemMessage(Component.literal("Verkaufen ist deaktiviert."));
             return 0;
         }
+        Map<String, Object> items = EconomyConfig.section(sellSection, "items");
+        var inventory = player.getInventory();
+        Map<Integer, Integer> removals = new java.util.LinkedHashMap<>();
         long total = 0;
         long sold = 0;
-        var inventory = player.getInventory();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
             if (stack.isEmpty()) continue;
@@ -91,25 +92,29 @@ public final class EconomyCommands {
             if (!(raw instanceof Map<?, ?> config) || Boolean.FALSE.equals(config.get("enabled"))) continue;
             long price = EconomyConfig.number(config.get("price"), -1);
             if (price < 0) continue;
-            int count = stack.getCount();
             try {
-                long earned = Math.multiplyExact(price, count);
-                total = Math.addExact(total, earned);
-                sold += count;
-                stack.setCount(0);
+                total = Math.addExact(total, Math.multiplyExact(price, stack.getCount()));
+                sold = Math.addExact(sold, stack.getCount());
+                removals.put(slot, stack.getCount());
             } catch (ArithmeticException exception) {
                 player.sendSystemMessage(Component.literal("Verkauf abgebrochen: Betrag zu hoch."));
                 return 0;
             }
         }
-        if (sold == 0 || !EconomyManager.deposit(player.getUUID(), total)) {
+        if (sold == 0) {
             player.sendSystemMessage(Component.literal(EconomyConfig.message("sell_empty", "Du hast keine verkaufbaren Items im Inventar.")));
             return 0;
         }
-        long finalTotal = total;
-        long finalSold = sold;
-        player.sendSystemMessage(Component.literal(EconomyConfig.message("sell_success", "Du hast " + finalSold + " Items für " + finalTotal + " " + EconomyConfig.currencyName() + " verkauft.")
-            .replace("{amount}", String.valueOf(finalSold)).replace("{total}", String.valueOf(finalTotal)).replace("{currency}", EconomyConfig.currencyName())));
+        if (!EconomyManager.deposit(player.getUUID(), total)) {
+            player.sendSystemMessage(Component.literal("Verkauf fehlgeschlagen: Kontostand wäre zu hoch."));
+            return 0;
+        }
+        removals.forEach((slot, count) -> inventory.getItem(slot).shrink(count));
+        String message = EconomyConfig.message("sell_success", "Du hast {amount} Items für {total} {currency} verkauft.");
+        player.sendSystemMessage(Component.literal(message
+            .replace("{amount}", String.valueOf(sold))
+            .replace("{total}", String.valueOf(total))
+            .replace("{currency}", EconomyConfig.currencyName())));
         return 1;
     }
 }
