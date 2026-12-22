@@ -1,0 +1,12 @@
+economy:
+  currency:
+    name: Coins
+    symbol: "⛃"
+  storage:
+    balances_file: balances.json
+  commands:
+    shop: true
+    sell: true
+    balance: true
+    pay: true
+    admin: true
