@@ -93,7 +93,7 @@ public final class ShopMenu extends ChestMenu {
 
     private static Item resolveItem(String id) {
         try {
-            Item item = BuiltInRegistries.ITEM.get(Identifier.parse(id));
+            Item item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(id)).orElse(Items.AIR);
             return item == null ? Items.AIR : item;
         } catch (RuntimeException exception) {
             return Items.AIR;
