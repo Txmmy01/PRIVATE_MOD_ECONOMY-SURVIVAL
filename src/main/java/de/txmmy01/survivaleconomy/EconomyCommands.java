@@ -7,7 +7,7 @@ import net.minecraft.commands.arguments.LongArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.CommandPermissionLevels;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Map;
