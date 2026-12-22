@@ -3,7 +3,7 @@ package de.txmmy01.survivaleconomy;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
@@ -93,7 +93,7 @@ public final class ShopMenu extends ChestMenu {
 
     private static Item resolveItem(String id) {
         try {
-            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+            Item item = BuiltInRegistries.ITEM.get(Identifier.parse(id));
             return item == null ? Items.AIR : item;
         } catch (RuntimeException exception) {
             return Items.AIR;
