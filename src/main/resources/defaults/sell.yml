@@ -1,0 +1,13 @@
+sell:
+  enabled: true
+  scope: inventory
+  items:
+    minecraft:oak_log:
+      price: 2
+      enabled: true
+    minecraft:iron_ingot:
+      price: 5
+      enabled: true
+    minecraft:diamond:
+      price: 25
+      enabled: true
