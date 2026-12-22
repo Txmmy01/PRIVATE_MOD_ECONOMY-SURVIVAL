@@ -1,13 +1,11 @@
 package de.txmmy01.survivaleconomy;
 
-import com.mojang.brigadier.arguments.LongArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.LongArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
@@ -26,11 +24,11 @@ public final class EconomyCommands {
                 }));
             if (EconomyConfig.enabled("pay")) dispatcher.register(Commands.literal("pay")
                 .then(Commands.argument("spieler", EntityArgument.player())
-                .then(Commands.argument("betrag", LongArgumentType.longArg(1))
+                .then(Commands.argument("betrag", LongArgument.longArg(1))
                 .executes(context -> {
                     ServerPlayer sender = context.getSource().getPlayerOrException();
                     ServerPlayer target = EntityArgument.getPlayer(context, "spieler");
-                    long amount = LongArgumentType.getLong(context, "betrag");
+                    long amount = LongArgument.getLong(context, "betrag");
                     if (!EconomyManager.transfer(sender.getUUID(), target.getUUID(), amount)) {
                         context.getSource().sendFailure(Component.literal("Überweisung fehlgeschlagen: Guthaben prüfen."));
                         return 0;
@@ -44,17 +42,17 @@ public final class EconomyCommands {
                     ShopMenu.open(context.getSource().getPlayerOrException());
                     return 1;
                 })
-                .then(Commands.literal("reload").requires(source -> source.hasPermission(2)).executes(context -> {
+                .then(Commands.literal("reload").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(context -> {
                     EconomyConfig.reload();
                     context.getSource().sendSuccess(() -> Component.literal("Economy-Konfiguration neu geladen."), true);
                     return 1;
                 })));
             if (EconomyConfig.enabled("sell")) dispatcher.register(Commands.literal("sell")
                 .executes(context -> sell(context.getSource().getPlayerOrException())));
-            if (EconomyConfig.enabled("admin")) dispatcher.register(Commands.literal("eco").requires(source -> source.hasPermission(2))
-                .then(Commands.literal("give").then(Commands.argument("spieler", EntityArgument.player()).then(Commands.argument("betrag", LongArgumentType.longArg(1)).executes(context -> admin(context.getSource().getPlayerOrException(), EntityArgument.getPlayer(context, "spieler"), LongArgumentType.getLong(context, "betrag"), "give")))))
-                .then(Commands.literal("take").then(Commands.argument("spieler", EntityArgument.player()).then(Commands.argument("betrag", LongArgumentType.longArg(1)).executes(context -> admin(context.getSource().getPlayerOrException(), EntityArgument.getPlayer(context, "spieler"), LongArgumentType.getLong(context, "betrag"), "take")))))
-                .then(Commands.literal("set").then(Commands.argument("spieler", EntityArgument.player()).then(Commands.argument("betrag", LongArgumentType.longArg(0)).executes(context -> admin(context.getSource().getPlayerOrException(), EntityArgument.getPlayer(context, "spieler"), LongArgumentType.getLong(context, "betrag"), "set"))))));
+            if (EconomyConfig.enabled("admin")) dispatcher.register(Commands.literal("eco").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .then(Commands.literal("give").then(Commands.argument("spieler", EntityArgument.player()).then(Commands.argument("betrag", LongArgument.longArg(1)).executes(context -> admin(context.getSource().getPlayerOrException(), EntityArgument.getPlayer(context, "spieler"), LongArgument.getLong(context, "betrag"), "give")))))
+                .then(Commands.literal("take").then(Commands.argument("spieler", EntityArgument.player()).then(Commands.argument("betrag", LongArgument.longArg(1)).executes(context -> admin(context.getSource().getPlayerOrException(), EntityArgument.getPlayer(context, "spieler"), LongArgument.getLong(context, "betrag"), "take")))))
+                .then(Commands.literal("set").then(Commands.argument("spieler", EntityArgument.player()).then(Commands.argument("betrag", LongArgument.longArg(0)).executes(context -> admin(context.getSource().getPlayerOrException(), EntityArgument.getPlayer(context, "spieler"), LongArgument.getLong(context, "betrag"), "set"))))));
         });
     }
 
