@@ -1,0 +1,49 @@
+shop:
+  title: "Shop"
+  rows: 3
+  chest:
+    enabled: true
+    world: minecraft:overworld
+    x: null
+    y: null
+    z: null
+
+categories:
+  redstone:
+    name: "Redstone"
+    icon: minecraft:redstone
+    slot: 10
+    items:
+      minecraft:piston:
+        price: 25
+        slot: 10
+      minecraft:observer:
+        price: 40
+        slot: 11
+      minecraft:slime_block:
+        price: 15
+        slot: 12
+
+  food:
+    name: "Essen"
+    icon: minecraft:cooked_beef
+    slot: 13
+    items:
+      minecraft:cooked_beef:
+        price: 5
+        slot: 10
+      minecraft:golden_carrot:
+        price: 12
+        slot: 11
+
+  ores:
+    name: "Erze"
+    icon: minecraft:diamond
+    slot: 16
+    items:
+      minecraft:diamond:
+        price: 100
+        slot: 10
+      minecraft:iron_ingot:
+        price: 10
+        slot: 11
