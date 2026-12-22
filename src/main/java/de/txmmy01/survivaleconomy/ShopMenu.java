@@ -14,48 +14,87 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public final class ShopMenu extends ChestMenu {
-    private final Map<Integer, Entry> entries;
+    private final Map<Integer, CategoryEntry> categories;
+    private final Map<Integer, ItemEntry> items;
+    private final boolean categoryView;
 
-    private ShopMenu(int id, Inventory inventory, SimpleContainer container, Map<Integer, Entry> entries) {
+    private ShopMenu(int id, Inventory inventory, SimpleContainer container, Map<Integer, CategoryEntry> categories, Map<Integer, ItemEntry> items, boolean categoryView) {
         super(MenuType.GENERIC_9x3, id, inventory, container, 3);
-        this.entries = entries;
+        this.categories = categories;
+        this.items = items;
+        this.categoryView = categoryView;
     }
 
     public static void open(ServerPlayer player) {
-        Map<String, Object> categories = EconomyConfig.section(EconomyConfig.shop(), "categories");
+        Map<String, Object> configuredCategories = EconomyConfig.section(EconomyConfig.shop(), "categories");
         SimpleContainer container = new SimpleContainer(27);
-        Map<Integer, Entry> entries = new HashMap<>();
+        Map<Integer, CategoryEntry> categoryEntries = new HashMap<>();
         int nextSlot = 0;
-        for (Object categoryValue : categories.values()) {
-            if (!(categoryValue instanceof Map<?, ?> category)) continue;
-            Object itemValue = category.get("items");
-            if (!(itemValue instanceof Map<?, ?> items)) continue;
-            for (Map.Entry<?, ?> item : items.entrySet()) {
-                if (nextSlot >= 27 || !(item.getValue() instanceof Map<?, ?> data)) break;
-                String id = String.valueOf(item.getKey());
-                Item registered = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
-                if (registered == null || registered == net.minecraft.world.item.Items.AIR) continue;
-                long price = EconomyConfig.number(data.get("price"), -1);
-                if (price < 0) continue;
-                int slot = data.get("slot") instanceof Number number ? number.intValue() : nextSlot;
-                if (slot < 0 || slot >= 27 || entries.containsKey(slot)) slot = nextSlot;
-                if (slot >= 27) break;
-                ItemStack display = new ItemStack(registered);
-                display.set(DataComponents.CUSTOM_NAME, Component.literal(registered.getName(display).getString() + " - " + price + " " + EconomyConfig.currencyName()));
-                container.setItem(slot, display);
-                entries.put(slot, new Entry(registered, price));
-                nextSlot = Math.max(nextSlot + 1, slot + 1);
-            }
+        for (Map.Entry<String, Object> configured : configuredCategories.entrySet()) {
+            if (!(configured.getValue() instanceof Map<?, ?> category)) continue;
+            String iconId = String.valueOf(category.getOrDefault("icon", "minecraft:chest"));
+            Item icon = resolveItem(iconId);
+            int slot = category.get("slot") instanceof Number number ? number.intValue() : nextSlot;
+            if (slot < 0 || slot >= 27 || categoryEntries.containsKey(slot)) slot = nextSlot;
+            if (slot >= 27) break;
+            String name = String.valueOf(category.getOrDefault("name", configured.getKey()));
+            ItemStack display = new ItemStack(icon);
+            display.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+            container.setItem(slot, display);
+            categoryEntries.put(slot, new CategoryEntry(configured.getKey(), category));
+            nextSlot = Math.max(nextSlot + 1, slot + 1);
         }
+        openMenu(player, container, categoryEntries, Map.of(), false, String.valueOf(EconomyConfig.section(EconomyConfig.shop(), "shop").getOrDefault("title", "Shop")));
+    }
+
+    private static void openCategory(ServerPlayer player, CategoryEntry selected) {
+        Object rawItems = selected.data().get("items");
+        if (!(rawItems instanceof Map<?, ?> configuredItems)) return;
+        SimpleContainer container = new SimpleContainer(27);
+        Map<Integer, ItemEntry> itemEntries = new HashMap<>();
+        int nextSlot = 0;
+        for (Map.Entry<?, ?> configured : configuredItems.entrySet()) {
+            if (!(configured.getValue() instanceof Map<?, ?> data)) continue;
+            Item item = resolveItem(String.valueOf(configured.getKey()));
+            if (item == Items.AIR) continue;
+            long price = EconomyConfig.number(data.get("price"), -1);
+            if (price < 0) continue;
+            int slot = data.get("slot") instanceof Number number ? number.intValue() : nextSlot;
+            if (slot < 0 || slot >= 27 || itemEntries.containsKey(slot) || slot == 26) slot = nextSlot;
+            if (slot >= 26) break;
+            ItemStack display = new ItemStack(item);
+            display.set(DataComponents.CUSTOM_NAME, Component.literal(item.getName(display).getString() + " - " + price + " " + EconomyConfig.currencyName()));
+            container.setItem(slot, display);
+            itemEntries.put(slot, new ItemEntry(item, price));
+            nextSlot = Math.max(nextSlot + 1, slot + 1);
+        }
+        ItemStack back = new ItemStack(Items.ARROW);
+        back.set(DataComponents.CUSTOM_NAME, Component.literal("Zurück"));
+        container.setItem(26, back);
+        String title = String.valueOf(selected.data().getOrDefault("name", selected.id()));
+        openMenu(player, container, Map.of(), itemEntries, true, title);
+    }
+
+    private static void openMenu(ServerPlayer player, SimpleContainer container, Map<Integer, CategoryEntry> categories, Map<Integer, ItemEntry> items, boolean categoryView, String title) {
         player.openMenu(new SimpleMenuProvider(
-            (id, inventory, owner) -> new ShopMenu(id, inventory, container, entries),
-            Component.literal(String.valueOf(EconomyConfig.section(EconomyConfig.shop(), "shop").getOrDefault("title", "Shop")))
+            (id, inventory, owner) -> new ShopMenu(id, inventory, container, categories, items, categoryView),
+            Component.literal(title)
         ));
+    }
+
+    private static Item resolveItem(String id) {
+        try {
+            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+            return item == null ? Items.AIR : item;
+        } catch (RuntimeException exception) {
+            return Items.AIR;
+        }
     }
 
     @Override
@@ -65,7 +104,16 @@ public final class ShopMenu extends ChestMenu {
             return;
         }
         if (input != ContainerInput.PICKUP || (buttonNum != 0 && buttonNum != 1) || !(player instanceof ServerPlayer serverPlayer)) return;
-        Entry entry = entries.get(slotIndex);
+        if (categoryView && slotIndex == 26) {
+            open(serverPlayer);
+            return;
+        }
+        if (!categoryView) {
+            CategoryEntry category = categories.get(slotIndex);
+            if (category != null) openCategory(serverPlayer, category);
+            return;
+        }
+        ItemEntry entry = items.get(slotIndex);
         if (entry == null) return;
         if (!EconomyManager.withdraw(serverPlayer.getUUID(), entry.price())) {
             serverPlayer.sendSystemMessage(Component.literal(EconomyConfig.message("not_enough_funds", "Dafür hast du nicht genug Coins.")));
@@ -81,5 +129,6 @@ public final class ShopMenu extends ChestMenu {
         serverPlayer.containerMenu.broadcastChanges();
     }
 
-    private record Entry(Item item, long price) {}
+    private record CategoryEntry(String id, Map<?, ?> data) {}
+    private record ItemEntry(Item item, long price) {}
 }
