@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "survivaleconomy",
+  "version": "${version}",
+  "name": "Survival Economy",
+  "description": "A configurable economy and inventory shop for Fabric survival worlds.",
+  "authors": ["Txmmy01"],
+  "contact": {
+    "sources": "https://github.com/Txmmy01/PRIVATE_MOD_ECONOMY-SURVIVAL"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["de.txmmy01.survivaleconomy.SurvivalEconomy"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
