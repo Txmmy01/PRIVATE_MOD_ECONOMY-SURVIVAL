@@ -1,0 +1,8 @@
+prefix: "&8[&aEconomy&8] "
+messages:
+  balance: "&7Kontostand: &e{balance} {currency}"
+  sell_success: "&aDu hast {amount} Items für {total} {currency} verkauft."
+  sell_empty: "&cDu hast keine verkaufbaren Items im Inventar."
+  shop_open: "&aDer Shop wurde geöffnet."
+  not_enough_funds: "&cDafür hast du nicht genug {currency}."
+  reload_success: "&aDie Konfiguration wurde neu geladen."
