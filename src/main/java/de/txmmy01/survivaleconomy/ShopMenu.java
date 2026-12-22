@@ -38,12 +38,12 @@ public final class ShopMenu extends ChestMenu {
         int nextSlot = 0;
         for (Map.Entry<String, Object> configured : configuredCategories.entrySet()) {
             if (!(configured.getValue() instanceof Map<?, ?> category)) continue;
-            String iconId = String.valueOf(category.getOrDefault("icon", "minecraft:chest"));
+            Object iconValue = category.get("icon");\n            String iconId = iconValue == null ? "minecraft:chest" : String.valueOf(iconValue);
             Item icon = resolveItem(iconId);
             int slot = category.get("slot") instanceof Number number ? number.intValue() : nextSlot;
             if (slot < 0 || slot >= 27 || categoryEntries.containsKey(slot)) slot = nextSlot;
             if (slot >= 27) break;
-            String name = String.valueOf(category.getOrDefault("name", configured.getKey()));
+            Object nameValue = category.get("name");\n            String name = nameValue == null ? configured.getKey() : String.valueOf(nameValue);
             ItemStack display = new ItemStack(icon);
             display.set(DataComponents.CUSTOM_NAME, Component.literal(name));
             container.setItem(slot, display);
@@ -77,7 +77,7 @@ public final class ShopMenu extends ChestMenu {
         ItemStack back = new ItemStack(Items.ARROW);
         back.set(DataComponents.CUSTOM_NAME, Component.literal("Zurück"));
         container.setItem(26, back);
-        String title = String.valueOf(selected.data().getOrDefault("name", selected.id()));
+        Object titleValue = selected.data().get("name");\n        String title = titleValue == null ? selected.id() : String.valueOf(titleValue);
         openMenu(player, container, Map.of(), itemEntries, true, title);
     }
 
