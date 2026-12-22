@@ -34,7 +34,7 @@ public final class SurvivalEconomy implements ModInitializer {
             BlockPos configured = new BlockPos(((Number) x).intValue(), ((Number) y).intValue(), ((Number) z).intValue());
             if (!configured.equals(hit.getBlockPos())) return InteractionResult.PASS;
             String dimension = String.valueOf(chest.getOrDefault("world", "minecraft:overworld"));
-            if (!world.dimension().location().toString().equals(dimension)) return InteractionResult.PASS;
+            if (!world.dimension().identifier().toString().equals(dimension)) return InteractionResult.PASS;
             var state = world.getBlockState(configured);
             if (!state.is(Blocks.CHEST) && !state.is(Blocks.TRAPPED_CHEST)) return InteractionResult.PASS;
             ShopMenu.open(serverPlayer);
